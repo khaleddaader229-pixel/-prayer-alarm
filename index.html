@@ -43,7 +43,7 @@ video{width:100%;aspect-ratio:3/4;object-fit:cover;background:#111;border-radius
 <label>المدة بين كل مرحلة</label>
 <select id="delay"><option value="10">تجربة سريعة — 10 ثواني</option><option value="300">الحقيقي — 5 دقائق</option><option value="60">دقيقة واحدة</option></select>
 <button class="gold" id="test">▶ جرّب التسلسل دلوقتي</button>
-<p class="muted center">دي نسخة تجربة على الويب. الصور لا تُحفظ ولا تُرفع؛ التحقق بيتم على جهازك.</p>
+<p class="muted center">دي نسخة تجربة على الويب. التحقق صارم بنموذج ذكاء اصطناعي على جهازك: الصورة الغلط بتترفض والمنبه يفضل يرن. أول مرة النموذج بيتحمّل (~90MB) وبعدين بيبقى محفوظ في المتصفح. الصور لا تُحفظ ولا تُرفع.</p>
 </section>
 
 <section class="card" id="stage">
@@ -113,7 +113,7 @@ function showStage(){
  facing=stages[stage].facing;startCam();ring(true);
 }
 $('test').onclick=()=>{stage=0;$('home').style.display='none';$('stage').style.display='block';
- $('stage').scrollIntoView({behavior:'smooth'});showStage()};
+ $('stage').scrollIntoView({behavior:'smooth'});showStage();loadModel().then(()=>{if(!waiting)$('msg').textContent='نموذج التحقق جاهز — صوّر وشك.'}).catch(()=>{})};
 $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';startCam()};
 function analyze(){
  const v=$('cam'),c=$('cv'); if(!v.videoWidth)return{ok:false,why:'الكاميرا لسه مش جاهزة'};
@@ -126,9 +126,56 @@ function analyze(){
  if(variance<120)return{ok:false,why:'مش باين حاجة واضحة، صوّر تاني'};
  return{ok:true};
 }
-$('shoot').onclick=()=>{
- if(waiting)return;
- const v=analyze(); if(!v.ok){$('msg').textContent=v.why;return}
+// Strict on-device verification: CLIP zero-shot (Transformers.js, quantized).
+// A photo is accepted ONLY if the target prompts score >=70% combined AND the
+// top label is a target prompt. Anything else is rejected and the alarm keeps
+// ringing. If the model cannot load, verification fails closed (no acceptance).
+const VERIFY=[
+ {name:'وشك',pos:["a close-up selfie photo of a person's face looking at the camera","a photo of a human face filling most of the frame"],
+  neg:["a photo of a bathroom sink with a faucet","a photo of a prayer mat on the floor","a photo of a bedroom with a bed","a photo of a cat","a photo of a room interior","a screenshot of a phone app","a photo of a blank wall or ceiling"]},
+ {name:'الحوض',pos:["a photo of a bathroom sink basin with a faucet tap","a photo of a washbasin for washing hands and face"],
+  neg:["a close-up selfie photo of a person's face","a photo of a prayer mat on the floor","a photo of a bedroom with a bed","a photo of a toilet","a photo of a kitchen sink","a photo of a cat","a screenshot of a phone app","a photo of a blank wall or ceiling"]},
+ {name:'المصلية',pos:["a photo of a prayer mat rug laid on the floor","a photo of an Islamic prayer rug sajjada on the ground"],
+  neg:["a close-up selfie photo of a person's face","a photo of a bathroom sink with a faucet","a photo of a bedroom with a bed and blanket","a photo of a plain carpet covering the whole floor","a photo of a cat","a screenshot of a phone app","a photo of a blank wall or ceiling"]}];
+const ACCEPT=0.70;
+let clfPromise=null;
+function loadModel(){
+ if(!clfPromise){
+  $('msg').textContent='جاري تحميل نموذج التحقق الصارم… أول مرة بس، والمنبه هيفضل يرن لحد ما يجهز.';
+  clfPromise=(async()=>{
+   const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
+   env.allowLocalModels=false;
+   return pipeline('zero-shot-image-classification','Xenova/clip-vit-base-patch32',{dtype:'q8',
+    progress_callback:p=>{if(p.status==='progress'&&p.total)$('msg').textContent=`تحميل نموذج التحقق: ${Math.round(p.loaded/p.total*100)}% — المنبه هيفضل يرن لحد ما يجهز.`}});
+  })();
+  clfPromise.catch(()=>{clfPromise=null});
+ }
+ return clfPromise;
+}
+async function verifyStage(){
+ const cfg=VERIFY[stage],v=$('cam'),c=$('cv');
+ const scale=512/Math.max(v.videoWidth,v.videoHeight);
+ c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
+ c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));
+ const url=URL.createObjectURL(blob);
+ try{
+  const clf=await loadModel();
+  const r=await clf(url,[...cfg.pos,...cfg.neg]);
+  const score=r.filter(x=>cfg.pos.includes(x.label)).reduce((a,x)=>a+x.score,0);
+  return {ok:score>=ACCEPT&&cfg.pos.includes(r[0].label),score};
+ }finally{URL.revokeObjectURL(url)}
+}
+$('shoot').onclick=async()=>{
+ if(waiting||$('shoot').disabled)return;
+ const q=analyze(); if(!q.ok){$('msg').textContent='❌ اترفضت: '+q.why+' — المنبه لسه بيرن.';return}
+ $('shoot').disabled=true;$('msg').textContent='جاري فحص الصورة بنموذج التحقق…';
+ let v;
+ try{v=await verifyStage()}
+ catch(e){$('shoot').disabled=false;$('msg').textContent='❌ نموذج التحقق ما اتحمّلش، فمش هقبل أي صورة. اتأكد من النت ودوس صوّر تاني — المنبه لسه بيرن.';return}
+ $('shoot').disabled=false;
+ if(!v.ok){$('msg').textContent=`❌ اترفضت: دي مش ${VERIFY[stage].name} (ثقة التحقق ${Math.round(v.score*100)}% والمطلوب 70% على الأقل). المنبه هيفضل يرن — صوّر ${VERIFY[stage].name} بجد.`;return}
+ $('msg').textContent=`✅ اتقبلت: ${VERIFY[stage].name} (ثقة ${Math.round(v.score*100)}%)`;
  ring(false);stopCam();$('s'+stage).className='step done';stage++;
  if(stage>=3){finish();return}
  waiting=true;$('cam').style.display='none';$('shoot').style.display='none';$('flip').style.display='none';
