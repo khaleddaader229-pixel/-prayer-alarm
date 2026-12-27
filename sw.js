@@ -1,3 +1,5 @@
+// © 2026 Dr. Khalid Youssef (د. خالد يوسف). All rights reserved.
+// Proprietary software — all rights reserved. See LICENSE.
 const CACHE = 'salli-pwa-v1';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png', './icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });

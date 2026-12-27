@@ -1,0 +1,10 @@
+صلِّ قبل ما يفوتك — Prayer Alarm with Camera Verification
+© 2026 Dr. Khalid Youssef (د. خالد يوسف). All rights reserved.
+© 2026 د. خالد يوسف. جميع الحقوق محفوظة.
+Proprietary software — see LICENSE and TERMS.md.
+
+Third-party components (not owned by Dr. Khalid Youssef):
+- Adhan recording "Azan.ogg" by Andrewler, CC BY-SA 4.0, via Wikimedia
+  Commons (trimmed/normalized). See docs/ATTRIBUTION.md.
+- Open-source libraries (Expo, React Native, adhan, Transformers.js/CLIP
+  model in the web demo, etc.) remain under their respective licenses.

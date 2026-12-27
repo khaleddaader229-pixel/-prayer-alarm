@@ -1,0 +1,32 @@
+PROPRIETARY LICENSE — ALL RIGHTS RESERVED
+رخصة ملكية خاصة — جميع الحقوق محفوظة
+
+© 2026 Dr. Khalid Youssef (د. خالد يوسف). All rights reserved.
+© 2026 د. خالد يوسف. جميع الحقوق محفوظة.
+
+Application: "صلِّ قبل ما يفوتك" (Salli Qabl Ma Yfoutak / Prayer Alarm with
+Camera Verification), including its source code, design, name, icon, text,
+screenshots, documentation, and the staged camera-verification sequence
+(face → basin/wudu area → prayer mat), except for third-party components
+listed in NOTICE / docs/ATTRIBUTION.md.
+
+No part of this application may be copied, reproduced, modified, adapted,
+translated, distributed, sublicensed, sold, rented, reverse-engineered,
+decompiled, disassembled, or used to create a derivative work, in whole or
+in part, without the prior written permission of Dr. Khalid Youssef.
+
+End users are granted only a limited, non-exclusive, non-transferable,
+revocable license to install and use the application as provided, for
+personal, non-commercial use, subject to TERMS.md. This license transfers
+no ownership or intellectual-property rights.
+
+Third-party components remain under their own licenses; in particular the
+adhan recording "Azan.ogg" by Andrewler is licensed CC BY-SA 4.0 (see
+docs/ATTRIBUTION.md), and open-source libraries remain under their
+respective licenses. Nothing in this license restricts rights granted by
+those third-party licenses in those components themselves.
+
+لا يجوز نسخ هذا البرنامج أو تعديله أو توزيعه أو بيعه أو استخدامه تجاريًا
+أو إنشاء عمل مشتق منه، كليًا أو جزئيًا، دون إذن كتابي مسبق من د. خالد يوسف.
+يُسمح للمستخدم النهائي فقط بتثبيت البرنامج واستخدامه شخصيًا كما هو مقدم،
+وفق شروط الاستخدام في TERMS.md، دون نقل أي حق ملكية.
