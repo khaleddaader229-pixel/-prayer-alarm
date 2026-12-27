@@ -1,0 +1,38 @@
+{
+ "background_color": "#062e1d",
+ "description": "منبه صلاة لا يسكت إلا بتصوير الوجه ثم الحوض ثم المصلية",
+ "dir": "rtl",
+ "display": "standalone",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "purpose": "any",
+   "sizes": "192x192",
+   "src": "icons/icon-192.png",
+   "type": "image/png"
+  },
+  {
+   "purpose": "any",
+   "sizes": "512x512",
+   "src": "icons/icon-512.png",
+   "type": "image/png"
+  },
+  {
+   "purpose": "maskable",
+   "sizes": "512x512",
+   "src": "icons/icon-512.png",
+   "type": "image/png"
+  }
+ ],
+ "lang": "ar",
+ "name": "صلِّ قبل ما يفوتك — منبه الصلاة بالكاميرا",
+ "scope": "./",
+ "short_name": "صلِّ قبل ما يفوتك",
+ "start_url": "./index.html",
+ "theme_color": "#0b6b3a"
+}

@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>صلِّ قبل ما يفوتك — تجربة منبه الصلاة بالكاميرا</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b6b3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="صلِّ قبل ما يفوتك">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
 <meta name="description" content="تجربة منبه صلاة لا يسكت إلا بتصوير الوجه ثم الحوض ثم المصلية">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#062e1d,#0b6b3a 55%,#eaf7ee);color:#10251a;min-height:100vh}
@@ -27,6 +35,13 @@ video{width:100%;aspect-ratio:3/4;object-fit:cover;background:#111;border-radius
 <section class="hero"><div class="icon">🕌</div><h1>صلِّ قبل ما يفوتك</h1>
 <p>الأذان يرن… وميسكتش إلا لما تصوّر وشك.<br>بعدها يرن للحوض، وبعدها يرن للمصلية.</p></section>
 
+
+<section class="card" id="installCard">
+<h2>📲 نزّل البرنامج على موبايلك — مجانًا من غير متجر</h2>
+<p class="muted" id="installText">دوس زر التثبيت، وهيظهر البرنامج بأيقونة على الشاشة الرئيسية ويشتغل زي أي تطبيق.</p>
+<button class="primary" id="installBtn" style="display:none">⬇️ تثبيت البرنامج</button>
+<p class="muted small" id="installHint"></p>
+</section>
 <section class="card" id="home">
 <h2>مواقيت الصلاة</h2>
 <div id="place" class="muted">المكان الافتراضي: مكة المكرمة</div>
@@ -195,4 +210,29 @@ function renderLog(){const log=JSON.parse(localStorage.getItem('prayerDemoLog')|
 renderLog();
 $('stop').onclick=()=>{clearInterval(timer);ring(false);stopCam();
  $('stage').style.display='none';$('home').style.display='block';window.scrollTo({top:0,behavior:'smooth'})};
-</script></body></html>
+</script>
+<script>
+(function(){
+  var deferred=null, btn=document.getElementById('installBtn'), hint=document.getElementById('installHint'), txt=document.getElementById('installText'), card=document.getElementById('installCard');
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(standalone){ card.style.display='none'; }
+  else if(isIOS){
+    txt.textContent='على الآيفون: افتح الصفحة دي في Safari، دوس زر المشاركة ⬆️ تحت، واختار «إضافة إلى الشاشة الرئيسية» — هيظهر بأيقونة ويفتح زي تطبيق، من غير App Store ومن غير ما تدفع حاجة.';
+    hint.textContent='ملحوظة: التنبيهات على الآيفون بتشتغل بس بعد ما تضيفه للشاشة الرئيسية وتفتحه من الأيقونة.';
+  } else {
+    hint.textContent='لو زر التثبيت ما ظهرش: من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+  }
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred=e; btn.style.display='block'; });
+  btn.addEventListener('click', async function(){
+    if(!deferred) return;
+    deferred.prompt();
+    var choice = await deferred.userChoice;
+    if(choice && choice.outcome==='accepted'){ card.style.display='none'; }
+    deferred=null; btn.style.display='none';
+  });
+  window.addEventListener('appinstalled', function(){ card.style.display='none'; });
+  if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+})();
+</script>
+</body></html>
